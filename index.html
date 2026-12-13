@@ -59,6 +59,15 @@
   figure.media img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
   figure.media figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
   figure.media figcaption b { color: var(--fg); font-weight: 600; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0 0; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); }
+  @media (max-width: 600px) {
+    .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
+    .shots img { flex: 0 0 72%; width: 72%; min-width: 0; scroll-snap-align: start; }
+  }
+  figure.wide { margin: 0; }
+  figure.wide figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  figure.wide figcaption b { color: var(--fg); font-weight: 600; }
   .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
   .card h3 { margin: 0 0 4px; font-size: 1.12rem; }
@@ -94,7 +103,7 @@
     <a href="https://github.com/xiaolin200206" target="_blank" rel="noopener">GitHub</a>
     <a href="https://www.linkedin.com/in/lin-ding-shan/" target="_blank" rel="noopener">LinkedIn</a>
     <a href="Lin_Ding_Shan_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
-    <span class="note">Kuala Lumpur · graduating May 2027, available July 2027 · relocating to New Zealand or Australia</span>
+    <span class="note">Kuala Lumpur · graduating and available Sep 2027 · relocating to New Zealand or Australia · requires employer visa sponsorship</span>
   </div>
 </header>
 
@@ -112,15 +121,25 @@
   <p class="sub">Computer vision engineer, Jul 2025 – present · independent agri-tech venture, Malaysia · <a href="https://snapdurian.com" target="_blank" rel="noopener">snapdurian.com</a></p>
 
   <div class="prose">
-    <p>A grower photographs a suspect leaf or trunk with their phone, and SnapDurian marks on the photo which of 11 disease and pest categories it might be, in English, Chinese or Malay. It runs in the phone browser as a web app; photos taken without signal stay on the phone and are sent when signal returns. It is a decision aid, not a diagnosis: the final call stays with the grower. Four pilot growers in Sabah, Negeri Sembilan and Johor are using it.</p>
+    <p>A grower photographs a suspect leaf or trunk with their phone, and SnapDurian boxes each spot it finds on the photo, one colour per disease or pest across 11 categories, with a count for each, in English, Chinese, Malay or Thai. A whole-tree check walks the grower round the four sides of the canopy and the trunk and turns the five photos into a per-tree report; every tree on the farm downloads as one Excel workbook, and a finished result goes to the grower's agri-input dealer in one tap. It runs in the phone browser as a web app; photos taken without signal stay on the phone and are sent when signal returns. It is a decision aid, not a diagnosis: the final call stays with the grower.</p>
     <p>It started as a fully offline handheld device on a Raspberry Pi 5. Farm tests showed the kit was awkward to carry — screen and camera in one hand, power bank in the other, the Pi overheating in a backpack — so the product moved to the phone. Most of the case studies below come from the device and still shape the app, starting with one unified model instead of two.</p>
-    <p>I built the whole thing: field photos from 12 orchard sites in Peninsular Malaysia and Sabah, the lesion-level annotation standard (agreed with a crop-protection practitioner), outsourced annotation reviewed image by image, merging the per-category exports into one dataset (~2,000 images, ~23,000 lesion boxes), detector training, and the FastAPI + ONNX Runtime backend behind the app — invite codes and daily limits for the pilot, model swaps without a restart, a tiled second pass for small lesions in distant shots, and one-tap grower feedback that becomes pre-labels for retraining.</p>
+    <p>I built the whole thing: field photos from 20+ Malaysian orchards, the labelling rules (agreed with a crop-protection adviser) and 36,000+ bounding boxes, an 11-class YOLO11s detector trained on 2,040 images, and the FastAPI + ONNX Runtime backend behind the app — invite codes and daily limits for trial users, model swaps without a restart, a tiled second pass for small lesions in distant shots, server-side Excel reports built from the synced tree records, and one-tap grower feedback that becomes pre-labels for retraining.</p>
+    <p>In December 2026 the app launched in Thailand, the world's largest durian exporter, with a Thai interface; the first week of Facebook ads brought 40+ enquiries on WhatsApp.</p>
   </div>
+
+  <figure class="wide">
+    <div class="shots">
+      <img src="img/app-home.jpg" alt="SnapDurian home screen: greeting, photos checked today and trial date, Take a photo, Choose from gallery, Whole-tree check (4 sides + trunk), a capture tip, and a history list of three checked photos">
+      <img src="img/app-result.jpg" alt="Result screen: a durian branch held in a hand, with yellow boxes on algal spots and red boxes on leaf spots, followed by a colour key and counts: algal spot 43, leaf spot / blight 29, total 72">
+      <img src="img/app-thai.jpg" alt="The same app in Thai: another durian branch with yellow, red and blue boxes, some dashed, and a Thai colour key listing algal spot, leaf spot and leafhopper damage with counts">
+    </div>
+    <figcaption><b>Now (v12, demo account, real model output):</b> home screen; a result with one colour per category and a count for each, where tapping a colour shows only those boxes; the same app in Thai, where dashed boxes mark detections the model is less sure of.</figcaption>
+  </figure>
 
   <div class="figs">
     <figure class="media">
-      <img src="img/app.png" alt="SnapDurian home screen in a browser: a greeting, the daily photo count and trial end date, a large Take a photo button, Choose from gallery, a capture tip, an Add to home screen prompt, an empty History list and Settings">
-      <figcaption><b>Now:</b> the phone web app (test account). Take a photo or choose one from the gallery; pilot accounts have a daily limit and a trial period; the interface switches between English, Chinese and Malay.</figcaption>
+      <img src="img/app-share.jpg" alt="The image sent to a dealer: the marked durian photo with a strip underneath listing algal spot 43 spots and leaf spot / blight 29 spots">
+      <figcaption><b>Send to my dealer:</b> the image the app composes for WhatsApp or LINE, with the marked photo and the counts, so the dealer can recommend a product without a farm visit.</figcaption>
     </figure>
     <figure class="media">
       <img src="img/device.jpg" alt="Early field build of the scouting device: Raspberry Pi 5 with active cooler and camera module in a sealed enclosure with desiccant, small display and power bank, on the ground in a durian orchard">
@@ -130,18 +149,43 @@
 
   <div class="stats">
     <div class="stat"><b>11</b><span>disease &amp; pest categories</span></div>
-    <div class="stat"><b>~2,000</b><span>field images from 12 orchard sites</span></div>
+    <div class="stat"><b>20+</b><span>Malaysian orchards photographed; 36,000+ boxes drawn</span></div>
     <div class="stat"><b>351 ms</b><span>per image on the Pi with one model (down from 499 ms with two)</span></div>
-    <div class="stat"><b>4</b><span>pilot growers in Sabah, Negeri Sembilan and Johor</span></div>
+    <div class="stat"><b>4</b><span>languages: English, Chinese, Malay, Thai</span></div>
   </div>
 </section>
 
 <!-- ============================================================ -->
 <section id="work">
   <h2>Case studies</h2>
-  <p class="sub">Each one is a question the device forced me to answer, with the measurement that answered it.</p>
+  <p class="sub">Each one is a question the product forced me to answer, with the measurement that answered it. The first two come from the phone app in the field; the rest from the handheld device.</p>
 
   <div class="cards">
+
+    <div class="card">
+      <h3>Where to photograph next: new-site data, measured on the deployed app</h3>
+      <p class="meta">Phone app in the field · YOLO11 · deploy → collect → retrain across 4 farms (Pahang → Penang → Johor → Labis) · pre-registered · 870 camera-trap site pairs</p>
+      <p>Every new orchard costs a drive, a grower's permission and a day of photographing, so where to collect next is the real data decision. I ran the app's update loop as a pre-registered study: lock the model, score it once at a farm it has never seen, add that farm's photos, retrain, move on.</p>
+      <ul>
+        <li>Each redeployed model beat its predecessor on the next unseen farm: <b>+0.147</b> mAP50 at Penang, <b>+0.096</b> at Johor, <b>+0.078</b> at Labis.</li>
+        <li>At a fixed training-set size, swapping in the newest farm's photos won at every step. 80 field photos did more than the last 320 corpus images, which had stopped helping.</li>
+        <li>Not every farm helps. Johor was photographed in steady rain: highlights on wet leaves were read as psyllids (named on 106 photos, 7 of which had them), and its images lowered the score at the next farm. No offline benchmark showed either.</li>
+        <li>The rule transfers: across 870 camera-trap site pairs (iWildCam), a new site raised recall by +0.012 on average, and picking the site with the most species overlap tripled the gain to +0.034.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Snapdurian_deploy" target="_blank" rel="noopener">Code, locks &amp; scores</a><a href="https://doi.org/10.5281/zenodo.24689335" target="_blank" rel="noopener">Farm photos &amp; predictions (Zenodo)</a><span class="note">Manuscript under review</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Quote accuracy at an orchard the model has never seen</h3>
+      <p class="meta">6 datasets: durian, camera traps, road damage, wheat, histopathology, wearables · leave-one-site-out · predictions locked before farm visits</p>
+      <p>A random split puts photos of the same farm on both sides of the line, so it partly measures memory of the farm. Six durian detectors from three architecture families scored 0.366–0.499 mAP50 on a random split and 0.214–0.236 at farms they had never seen: a 1.6–2.3-fold overstatement.</p>
+      <ul>
+        <li>Across six datasets, holding out whole sites lowered scores by 4–71%. Which site was held out explained 68–97% of the variance in scores; the choice of model, at most 3%.</li>
+        <li>The leave-one-site-out range, computed in advance, contained all 5 new durian farms — three photographed after the analysis and scored once against locked predictions — and 8 of 10 new camera locations in a pre-registered replication.</li>
+        <li>What I took into the product: quote accuracy as a range over unseen farms, and spend effort on photos from new farms before changing the model.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/durian-site-split" target="_blank" rel="noopener">Code, splits &amp; locks</a><a href="https://doi.org/10.5281/zenodo.24185350" target="_blank" rel="noopener">Prospective test sets (Zenodo)</a><span class="note">Manuscript under review</span></div>
+    </div>
 
     <div class="card">
       <h3>One model or two? Deciding by what the operator actually waits for</h3>
@@ -166,6 +210,19 @@
         <li>Two export paths from identical weights differed 750× in output scale; one zeroed every class score while the boxes stayed correct. The same INT8 file scored 0.339 vs 0.064 under two runtime versions.</li>
       </ul>
       <div class="foot"><a href="https://github.com/xiaolin200206/Durian_quant" target="_blank" rel="noopener">Code &amp; measurements</a></div>
+    </div>
+
+    <div class="card">
+      <h3>Static INT8 on the Pi: which model size can afford it</h3>
+      <p class="meta">ONNX Runtime on Raspberry Pi 5 · YOLO11n / s / m × 3 seeds · 6 export formats · battery-side energy · 2 farms in other states</p>
+      <p>A second INT8 study, on the runtime the backend uses. Static INT8 was 2.2–3.4× faster than FP32 and used 58–72% less energy per image; FP16 and dynamic INT8 bought little or nothing. Every quantised model was scored against the FP32 model of the same seed, with cluster-bootstrap intervals, so a quantisation loss could be told apart from seed-to-seed noise.</p>
+      <ul>
+        <li>YOLO11m's loss stayed within seed-to-seed noise. YOLO11s with per-channel weights and the detection head kept in FP32 lost 0.004 mAP50 at <b>349 → 160 ms</b> and 4.3 → 1.9 J per image.</li>
+        <li>YOLO11n kept a 0.02–0.03 loss in every static format; keeping the first two convolution layers in FP32 recovered about half of it. The cheapest loss-free option was YOLO11n in plain FP32, at 138 ms.</li>
+        <li>Small lesions got only 1.5–3.4 quantisation steps, yet halving every lesion did not consistently raise the loss: on this runtime the loss comes in at the first layers, not from lesion size alone.</li>
+        <li>No sign of larger losses at farms in Sabah and Pahang that were never used for training or calibration.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Durian_int8_deployment" target="_blank" rel="noopener">Code, logs &amp; results</a><span class="note">Manuscript under review</span></div>
     </div>
 
     <div class="card">
@@ -240,6 +297,8 @@
     <tr><th>Release</th><th>What's in it</th><th>Link</th></tr>
     <tr><td>Durian detection dataset + trained weights</td><td>1,121 images, 3 label sets, leak-free re-partition, one checkpoint per run</td><td><a href="https://doi.org/10.5281/zenodo.22138420" target="_blank" rel="noopener">Zenodo</a></td></tr>
     <tr><td>Multi-farm durian corpus (8 peninsular farms + Sabah)</td><td>1,314 images at 640 px, farm attribution, tree IDs, split manifests</td><td><a href="https://doi.org/10.5281/zenodo.22030622" target="_blank" rel="noopener">Zenodo</a></td></tr>
+    <tr><td>Deploy–collect–retrain study (4 farms)</td><td>Every farm photo, final labels, raw pre-labels and per-image predictions of every scored model</td><td><a href="https://doi.org/10.5281/zenodo.24689335" target="_blank" rel="noopener">Zenodo</a></td></tr>
+    <tr><td>Prospective test sets (new farms)</td><td>Test photos of farms photographed after the analysis, with SHA-256 locks</td><td><a href="https://doi.org/10.5281/zenodo.24185350" target="_blank" rel="noopener">Zenodo</a> · <a href="https://doi.org/10.5281/zenodo.24687166" target="_blank" rel="noopener">v2</a></td></tr>
     <tr><td>Durian disease photos (classification)</td><td>560 field photos, 5 disease classes; code, fold assignments and per-image predictions on GitHub</td><td><a href="https://doi.org/10.5281/zenodo.22177133" target="_blank" rel="noopener">Zenodo</a></td></tr>
     <tr><td>Greenhouse basil dataset + deployment telemetry</td><td>~1,700 images, per-frame logs from profiling, field and continuous sessions</td><td><a href="https://doi.org/10.5281/zenodo.22857312" target="_blank" rel="noopener">Zenodo</a></td></tr>
     <tr><td>All code</td><td>Training, export, on-device measurement, audits, analysis</td><td><a href="https://github.com/xiaolin200206" target="_blank" rel="noopener">GitHub</a></td></tr>
@@ -249,9 +308,12 @@
 <!-- ============================================================ -->
 <section id="papers">
   <h2>Papers</h2>
-  <p class="sub">One published, four under review. I write them up because a measurement no one can check isn't worth much — not as a path to a PhD.</p>
+  <p class="sub">One published, seven under review. I write them up because a measurement no one can check isn't worth much — not as a path to a PhD.</p>
   <ol class="pubs">
     <li>Thermal cut-off, not frequency throttling: duty-cycle scheduling and a dataset-integrity audit for on-farm edge disease detection in durian. <span class="status">Published — Smart Agricultural Technology 15, 102526 · <a href="https://doi.org/10.1016/j.atech.2026.102526" target="_blank" rel="noopener">doi:10.1016/j.atech.2026.102526</a></span></li>
+    <li>Prospective deployment reveals the value of new-site data for agricultural and ecological vision models. <span class="status">Under review</span></li>
+    <li>The site, not the model, sets the accuracy of vision systems at new locations. <span class="status">Under review</span></li>
+    <li>Static INT8 deployment of YOLO11 lesion detectors on a Raspberry Pi 5 for durian orchard scouting. <span class="status">Under review</span></li>
     <li>Choosing between one unified detector and several specialist detectors on an edge device. <span class="status">Under review</span></li>
     <li>Release scheduling and timing rules for two detectors on one Raspberry Pi 5. <span class="status">Under review</span></li>
     <li>The latency and energy cost of containerised inference on an edge node. <span class="status">Under review</span></li>
@@ -264,12 +326,12 @@
   <h2>Skills</h2>
   <div class="skills">
     <div><b>Computer vision</b>PyTorch, Ultralytics YOLO (v8, 11), RT-DETR, Faster R-CNN, MobileNet, EfficientNet, OpenCV</div>
-    <div><b>Edge deployment</b>Raspberry Pi 5, Jetson Orin Nano (CUDA), Linux, ONNX Runtime, LiteRT / TFLite (XNNPACK), INT8 and weight-only quantisation, Docker, libcamera, V4L2</div>
+    <div><b>Edge deployment</b>Raspberry Pi 5, Jetson Orin Nano (CUDA), Linux, ONNX Runtime, LiteRT / TFLite (XNNPACK), static INT8 (per-channel, mixed precision) and weight-only quantisation, Docker, libcamera, V4L2</div>
     <div><b>Profiling</b>Latency, power and thermal telemetry; battery / UPS telemetry over I2C; Arm PMU counters; duty-cycle and multi-model scheduling</div>
-    <div><b>Data</b>Field data collection, lesion-level annotation protocols, dataset merging, validation on unseen orchards, multi-seed experiments</div>
-    <div><b>Web &amp; backend</b>FastAPI, SQLite, Docker Compose, Caddy (HTTPS), PWA (service worker, offline queue), Telegram Bot API</div>
+    <div><b>Data</b>Field data collection, lesion-level annotation protocols, dataset merging, leave-one-site-out and prospective validation on unseen orchards, pre-registration, multi-seed experiments</div>
+    <div><b>Web &amp; backend</b>FastAPI, SQLite, Docker Compose, Caddy (HTTPS), PWA (service worker, offline queue, Web Share), Excel export, Telegram Bot API</div>
     <div><b>Languages &amp; tools</b>Python, SQL, Bash · Git/GitHub, Flask, AWS, Matplotlib</div>
-    <div><b>Education</b>Bachelor of Computer Science in Data Science with Honours, UCSI University, Kuala Lumpur — expected May 2027 · English (fluent), Mandarin (native)</div>
+    <div><b>Education</b>Bachelor of Computer Science in Data Science with Honours, UCSI University, Kuala Lumpur — expected Sep 2027 · English (fluent), Mandarin (native)</div>
   </div>
 </section>
 

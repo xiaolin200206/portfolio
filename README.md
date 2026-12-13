@@ -6,13 +6,18 @@ To update: copy these files into the repo root, replacing the old ones, then com
 
     index.html
     Lin_Ding_Shan_Resume.pdf
-    img/app.png
+    img/app-home.jpg
+    img/app-result.jpg
+    img/app-thai.jpg
+    img/app-share.jpg
     img/device.jpg
+
+`img/app.png` and the stray `device.jpg` in the repo root are no longer used and can be deleted.
 
 The site refreshes 1–3 minutes after the push. Plain HTML, no build step.
 
 Later:
 - New résumé: overwrite `Lin_Ding_Shan_Resume.pdf` with the same filename.
-- Better app picture: replace `img/app.png` (a photo with lesions marked is the strongest choice).
+- New app screenshots: replace the four `img/app-*.jpg` files (600 px wide phone screens; the share image 900 px).
 - A paper accepted: change its line under Papers from "Under review" to the journal and DOI,
   and the note at the bottom of its case-study card.
