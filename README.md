@@ -19,5 +19,5 @@ The site refreshes 1–3 minutes after the push. Plain HTML, no build step.
 Later:
 - New résumé: overwrite `Lin_Ding_Shan_Resume.pdf` with the same filename.
 - New app screenshots: replace the four `img/app-*.jpg` files (600 px wide phone screens; the share image 900 px).
-- A paper accepted: change its line under Papers from "Under review" to the journal and DOI,
-  and the note at the bottom of its case-study card.
+- A paper accepted: add it as a new line under Papers (journal, year, DOI), and add a
+  "Paper (DOI)" link to the foot of its case-study card.

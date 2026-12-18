@@ -71,6 +71,8 @@
   .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
   .card h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  .card .takeaway { margin: 0 0 10px; font-weight: 600; }
+  h3.group { font-size: 1.05rem; margin: 30px 0 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .card .meta { font-size: 0.85rem; color: var(--muted); margin: 0 0 12px; font-family: var(--mono); }
   .card p { margin: 0 0 10px; }
   .card ul { margin: 0 0 12px 18px; padding: 0; }
@@ -80,9 +82,9 @@
   .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
   .skills div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 0.95rem; }
   .skills b { display: block; margin-bottom: 4px; }
-  ol.pubs { margin: 0; padding-left: 20px; }
-  ol.pubs li { margin: 10px 0; }
-  ol.pubs .status { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
+  ul.pubs { margin: 0 0 10px; padding-left: 20px; }
+  ul.pubs li { margin: 10px 0; }
+  ul.pubs .status { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
   table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
   td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
@@ -110,21 +112,21 @@
 <nav class="top">
   <a href="#device">SnapDurian</a>
   <a href="#work">Case studies</a>
+  <a href="#skills">Skills</a>
   <a href="#data">Datasets &amp; code</a>
   <a href="#papers">Papers</a>
-  <a href="#skills">Skills</a>
 </nav>
 
 <!-- ============================================================ -->
 <section id="device">
   <h2>SnapDurian: durian disease and pest scouting, from a handheld device to a phone app</h2>
-  <p class="sub">Computer vision engineer, Jul 2025 – present · independent agri-tech venture, Malaysia · <a href="https://snapdurian.com" target="_blank" rel="noopener">snapdurian.com</a></p>
+  <p class="sub">Founder &amp; computer vision engineer, Jul 2025 – present · self-funded agri-tech venture, Malaysia · <a href="https://snapdurian.com" target="_blank" rel="noopener">snapdurian.com</a></p>
 
   <div class="prose">
     <p>A grower photographs a suspect leaf or trunk with their phone, and SnapDurian boxes each spot it finds on the photo, one colour per disease or pest across 11 categories, with a count for each, in English, Chinese, Malay or Thai. A whole-tree check walks the grower round the four sides of the canopy and the trunk and turns the five photos into a per-tree report; every tree on the farm downloads as one Excel workbook, and a finished result goes to the grower's agri-input dealer in one tap. It runs in the phone browser as a web app; photos taken without signal stay on the phone and are sent when signal returns. It is a decision aid, not a diagnosis: the final call stays with the grower.</p>
     <p>It started as a fully offline handheld device on a Raspberry Pi 5. Farm tests showed the kit was awkward to carry — screen and camera in one hand, power bank in the other, the Pi overheating in a backpack — so the product moved to the phone. Most of the case studies below come from the device and still shape the app, starting with one unified model instead of two.</p>
     <p>I built the whole thing: field photos from 20+ Malaysian orchards, the labelling rules (agreed with a crop-protection adviser) and 36,000+ bounding boxes, an 11-class YOLO11s detector trained on 2,040 images, and the FastAPI + ONNX Runtime backend behind the app — invite codes and daily limits for trial users, model swaps without a restart, a tiled second pass for small lesions in distant shots, server-side Excel reports built from the synced tree records, and one-tap grower feedback that becomes pre-labels for retraining.</p>
-    <p>In December 2026 the app launched in Thailand, the world's largest durian exporter, with a Thai interface; a Facebook ad trial has brought 60+ enquiries on WhatsApp.</p>
+    <p>In December 2026 the app launched in Thailand, the world's largest durian exporter, with a Thai interface; Facebook ads there have brought 70+ enquiries so far, almost all through the SnapDurian LINE Official Account.</p>
   </div>
 
   <figure class="wide">
@@ -158,37 +160,13 @@
 <!-- ============================================================ -->
 <section id="work">
   <h2>Case studies</h2>
-  <p class="sub">Each one is a question the product forced me to answer, with the measurement that answered it. The first two come from the phone app in the field; the rest from the handheld device.</p>
+  <p class="sub">Each one is a question the product forced me to answer, with the measurement that answered it. Deployment and edge-performance decisions first; data and evaluation work below.</p>
+  <h3 class="group">Deployment and edge performance</h3>
 
   <div class="cards">
-
-    <div class="card">
-      <h3>Where to photograph next: new-site data, measured on the deployed app</h3>
-      <p class="meta">Phone app in the field · YOLO11 · deploy → collect → retrain across 4 farms (Pahang → Penang → Johor → Labis) · pre-registered · 870 camera-trap site pairs</p>
-      <p>Every new orchard costs a drive, a grower's permission and a day of photographing, so where to collect next is the real data decision. I ran the app's update loop as a pre-registered study: lock the model, score it once at a farm it has never seen, add that farm's photos, retrain, move on.</p>
-      <ul>
-        <li>Each redeployed model beat its predecessor on the next unseen farm: <b>+0.147</b> mAP50 at Penang, <b>+0.096</b> at Johor, <b>+0.078</b> at Labis.</li>
-        <li>At a fixed training-set size, swapping in the newest farm's photos won at every step. 80 field photos did more than the last 320 corpus images, which had stopped helping.</li>
-        <li>Not every farm helps. Johor was photographed in steady rain: highlights on wet leaves were read as psyllids (named on 106 photos, 7 of which had them), and its images lowered the score at the next farm. No offline benchmark showed either.</li>
-        <li>The rule transfers: across 870 camera-trap site pairs (iWildCam), a new site raised recall by +0.012 on average, and picking the site with the most species overlap tripled the gain to +0.034.</li>
-      </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/Snapdurian_deploy" target="_blank" rel="noopener">Code, locks &amp; scores</a><a href="https://doi.org/10.5281/zenodo.24689335" target="_blank" rel="noopener">Farm photos &amp; predictions (Zenodo)</a><span class="note">Manuscript under review</span></div>
-    </div>
-
-    <div class="card">
-      <h3>Quote accuracy at an orchard the model has never seen</h3>
-      <p class="meta">6 datasets: durian, camera traps, road damage, wheat, histopathology, wearables · leave-one-site-out · predictions locked before farm visits</p>
-      <p>A random split puts photos of the same farm on both sides of the line, so it partly measures memory of the farm. Six durian detectors from three architecture families scored 0.366–0.499 mAP50 on a random split and 0.214–0.236 at farms they had never seen: a 1.6–2.3-fold overstatement.</p>
-      <ul>
-        <li>Across six datasets, holding out whole sites lowered scores by 4–71%. Which site was held out explained 68–97% of the variance in scores; the choice of model, at most 3%.</li>
-        <li>The leave-one-site-out range, computed in advance, contained all 5 new durian farms — three photographed after the analysis and scored once against locked predictions — and 8 of 10 new camera locations in a pre-registered replication.</li>
-        <li>What I took into the product: quote accuracy as a range over unseen farms, and spend effort on photos from new farms before changing the model.</li>
-      </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/durian-site-split" target="_blank" rel="noopener">Code, splits &amp; locks</a><a href="https://doi.org/10.5281/zenodo.24185350" target="_blank" rel="noopener">Prospective test sets (Zenodo)</a><span class="note">Manuscript under review</span></div>
-    </div>
-
     <div class="card">
       <h3>One model or two? Deciding by what the operator actually waits for</h3>
+      <p class="takeaway">Result: moved the device to one unified model, 499 → 351 ms per image, with no accuracy difference beyond seed-to-seed noise.</p>
       <p class="meta">Raspberry Pi 5 · ONNX Runtime · YOLO11s / YOLO11n · Arm PMU counters · battery-rail power</p>
       <p>The fielded system ran two specialist detectors (diseases, pests) fused at run time. I trained a unified 12-class detector and compared them as <em>deployable pipelines</em>, not as models: same 247-image evaluation set, same decoding, fusion policy swept, three seeds, paired bootstrap.</p>
       <ul>
@@ -197,23 +175,12 @@
         <li>A <em>small</em> second detector overshot its arithmetic-proportional cost by 41%, because per-pass memory traffic on a 2 MB-cache SoC doesn't scale with FLOPs.</li>
         <li>Under the real on-demand duty cycle, per-patrol energy differed by 2%; operator wait differed by 2×. The fielded pair (YOLO11s + YOLO11n) took 499 ms per image; the device moved to one model: <b>499 → 351 ms</b>.</li>
       </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/One-vs-two-model" target="_blank" rel="noopener">Code &amp; telemetry</a><span class="note">Manuscript under review</span></div>
-    </div>
-
-    <div class="card">
-      <h3>Which categories survive INT8? A per-class deployability screen</h3>
-      <p class="meta">LiteRT + XNNPACK · FP32 / w8a32 / w8a16 / INT8 · 4 backbones · 72 Wh battery rail · PMU counters</p>
-      <p>INT8 is the default before deployment: 2.9–4.2× faster and 71–79% less energy per image on this device. Aggregate mAP fell 31–53%, which a team might accept — but scored per class, INT8 dropped the two smallest pest categories below a usable bound on <em>every</em> backbone. Those were the two categories the device exists to catch.</p>
-      <ul>
-        <li>Weight precision wasn't the problem: weight-only (dynamic) quantisation kept 96–99% of FP32 accuracy at FP32 latency and 24–40% lower energy, and removed no category on 3 of 4 backbones.</li>
-        <li>Median target area, measured from the labels alone, predicts which classes fall (Spearman −0.85; −0.94 on VisDrone) — so the at-risk classes are known before training.</li>
-        <li>Two export paths from identical weights differed 750× in output scale; one zeroed every class score while the boxes stayed correct. The same INT8 file scored 0.339 vs 0.064 under two runtime versions.</li>
-      </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/Durian_quant" target="_blank" rel="noopener">Code &amp; measurements</a></div>
+      <div class="foot"><a href="https://github.com/xiaolin200206/One-vs-two-model" target="_blank" rel="noopener">Code &amp; telemetry</a></div>
     </div>
 
     <div class="card">
       <h3>Static INT8 on the Pi: which model size can afford it</h3>
+      <p class="takeaway">Result: YOLO11s in static INT8 with the detection head kept in FP32 ran at 349 → 160 ms and 4.3 → 1.9 J per image, for a 0.004 mAP50 loss.</p>
       <p class="meta">ONNX Runtime on Raspberry Pi 5 · YOLO11n / s / m × 3 seeds · 6 export formats · battery-side energy · 2 farms in other states</p>
       <p>A second INT8 study, on the runtime the backend uses. Static INT8 was 2.2–3.4× faster than FP32 and used 58–72% less energy per image; FP16 and dynamic INT8 bought little or nothing. Every quantised model was scored against the FP32 model of the same seed, with cluster-bootstrap intervals, so a quantisation loss could be told apart from seed-to-seed noise.</p>
       <ul>
@@ -222,11 +189,12 @@
         <li>Small lesions got only 1.5–3.4 quantisation steps, yet halving every lesion did not consistently raise the loss: on this runtime the loss comes in at the first layers, not from lesion size alone.</li>
         <li>No sign of larger losses at farms in Sabah and Pahang that were never used for training or calibration.</li>
       </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/Durian_int8_deployment" target="_blank" rel="noopener">Code, logs &amp; results</a><span class="note">Manuscript under review</span></div>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Durian_int8_deployment" target="_blank" rel="noopener">Code, logs &amp; results</a></div>
     </div>
 
     <div class="card">
       <h3>Thermal cut-off, not throttling, is what stops the device <span class="pill">published</span></h3>
+      <p class="takeaway">Result: the 82 °C cut-off, not throttling, interrupted the device — 99 times in 3 hours — and a 30 s sleep interval removed it under test conditions.</p>
       <p class="meta">Raspberry Pi 5 + Active Cooler · YOLOv8s · 5 duty-cycle configurations · 3 h runs, replicated 4 weeks apart · SoC power rails</p>
       <p>Everyone worries about frequency throttling. On this platform it cost 2.6% of median latency. What interrupted monitoring was the 82 °C software cut-off: <b>99 events in 3 hours</b> of continuous inference, each a 5 s gap during which trees were walked past unexamined. A 30 s sleep interval removed them under test conditions; 45 s kept a margin.</p>
       <ul>
@@ -234,24 +202,12 @@
         <li>A dataset-integrity audit (MD5 + perceptual hashing) found an augment-before-split leak that had inflated one class's AP by 35% and mAP by 9.5%; the split was rebuilt at source-photo level.</li>
         <li>Eleven runs across three detector families left the same two classes at zero — capacity wasn't the cause; one was never labelled, one was a property of the validation sample.</li>
       </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/Edge-Disease-Inference-Engine" target="_blank" rel="noopener">Engine, telemetry &amp; scripts</a><a href="https://doi.org/10.5281/zenodo.22138420" target="_blank" rel="noopener">Dataset &amp; weights (Zenodo)</a><a href="https://doi.org/10.1016/j.atech.2026.102526" target="_blank" rel="noopener">Paper (DOI)</a><span class="note">Published</span></div>
-    </div>
-
-    <div class="card">
-      <h3>Two detectors, one processor: when to release each inference</h3>
-      <p class="meta">Raspberry Pi 5 · two YOLO11 detectors (leaf disease, pest damage) · independent / synchronous / phased / chained release · 77 timestamped runs · 281-image orchard replay</p>
-      <p>While the device still ran two detectors, each had its own loop, and nothing controlled when the loops coincided. On a Pi 5 the four cores share one 2 MB cache: with independent loops, 37% of leaf inferences overlapped a pest inference and took 58% longer.</p>
-      <ul>
-        <li>Releasing both at once raised median latency over phased release from 388 to 715 ms (leaf) and from 154 to 554 ms (pest), and multiplied the interquartile ranges by 12 and 47.</li>
-        <li>Time to both answers: 716 ms released together, 580 ms phased at the offset given by a simple timing rule, 544 ms chained (the second detector starts when the first returns).</li>
-        <li>The no-overlap rule held in all 14 period–offset settings when computed from 99th-percentile latencies; computed from medians it failed just above the median. Size the offset from the tail, not the average.</li>
-        <li>Replaying 281 orchard images against a 1.5 s dwell deadline: 31–33% missed under coordinated release, 44% when both detectors were released together.</li>
-      </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/dualdetector-pi5" target="_blank" rel="noopener">Scheduler, logs &amp; analysis</a><span class="note">Manuscript under review</span></div>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Edge-Disease-Inference-Engine" target="_blank" rel="noopener">Engine, telemetry &amp; scripts</a><a href="https://doi.org/10.5281/zenodo.22138420" target="_blank" rel="noopener">Dataset &amp; weights (Zenodo)</a><a href="https://doi.org/10.1016/j.atech.2026.102526" target="_blank" rel="noopener">Paper (DOI)</a></div>
     </div>
 
     <div class="card">
       <h3>A premium tier on Jetson, and why I dropped it</h3>
+      <p class="takeaway">Result: Jetson was 5.4× faster on pest detection but cost 2.9× as much, lasted 5.1 h instead of 7.3 h on a 60 Wh pack and needed reflashes in the field, so I dropped it.</p>
       <p class="meta">Jetson Orin Nano Super vs Raspberry Pi 5 · same two ONNX detectors · ONNX Runtime CUDA vs CPU · Docker · 3 h battery runs with pack telemetry</p>
       <p>The plan was two products: Jetson for growers who want the fastest device, Pi 5 for everyone else. I ported the whole pipeline to Jetson and ran both boards through the same scheduling trials and on battery before deciding.</p>
       <ul>
@@ -264,6 +220,7 @@
 
     <div class="card">
       <h3>A containerised greenhouse monitoring node — and why container-overhead numbers don't travel</h3>
+      <p class="takeaway">Result: a deployed offline node that alerts in under 2.5 s; containerisation cost 1.30 ms (6.7%) per inference with the software stack held identical.</p>
       <p class="meta">Urban Farm Tech internship, Jan–May 2026 · MobileNetV2 → ONNX · native vs matched container vs older-stack container · nine 3 h runs, randomised blocks · node input power</p>
       <p>Built and deployed an offline basil disease-monitoring node in a commercial greenhouse: ~1,700 on-site images, Raspberry Pi 5, Telegram alerts sent when 3 of 5 consecutive frames agree, under 2.5 s end to end. A controlled study on the node then compared native and containerised deployment.</p>
       <ul>
@@ -271,11 +228,72 @@
         <li>With the execution mode held constant, the older stack was 41.5% slower, yet drew 6.7% less active power and used 16.3% less energy per inference above the power floor — watts and energy per unit of work can point in opposite directions.</li>
         <li>The node's settled power floor accounted for 67–71% of the energy per inference over the duty cycle.</li>
       </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/edge-container-deployment-measurement" target="_blank" rel="noopener">Code &amp; telemetry</a><a href="https://doi.org/10.5281/zenodo.22857312" target="_blank" rel="noopener">Dataset (Zenodo)</a><span class="note">Manuscript under review</span></div>
+      <div class="foot"><a href="https://github.com/xiaolin200206/edge-container-deployment-measurement" target="_blank" rel="noopener">Code &amp; telemetry</a><a href="https://doi.org/10.5281/zenodo.22857312" target="_blank" rel="noopener">Dataset (Zenodo)</a></div>
+    </div>
+
+    <div class="card">
+      <h3>Two detectors, one processor: when to release each inference</h3>
+      <p class="takeaway">Result: phasing the two detectors cut time to both answers from 716 to 580 ms (544 ms chained) and sharply narrowed the latency spread.</p>
+      <p class="meta">Raspberry Pi 5 · two YOLO11 detectors (leaf disease, pest damage) · independent / synchronous / phased / chained release · 77 timestamped runs · 281-image orchard replay</p>
+      <p>While the device still ran two detectors, each had its own loop, and nothing controlled when the loops coincided. On a Pi 5 the four cores share one 2 MB cache: with independent loops, 37% of leaf inferences overlapped a pest inference and took 58% longer.</p>
+      <ul>
+        <li>Releasing both at once raised median latency over phased release from 388 to 715 ms (leaf) and from 154 to 554 ms (pest), and multiplied the interquartile ranges by 12 and 47.</li>
+        <li>Time to both answers: 716 ms released together, 580 ms phased at the offset given by a simple timing rule, 544 ms chained (the second detector starts when the first returns).</li>
+        <li>The no-overlap rule held in all 14 period–offset settings when computed from 99th-percentile latencies; computed from medians it failed just above the median. Size the offset from the tail, not the average.</li>
+        <li>Replaying 281 orchard images against a 1.5 s dwell deadline: 31–33% missed under coordinated release, 44% when both detectors were released together.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/dualdetector-pi5" target="_blank" rel="noopener">Scheduler, logs &amp; analysis</a></div>
+    </div>
+
+    <div class="card">
+      <h3>Which categories survive INT8? A per-class deployability screen</h3>
+      <p class="takeaway">Result: full INT8 was 2.9–4.2× faster but lost the two smallest pest classes on every backbone; weight-only quantisation kept 96–99% of FP32 accuracy.</p>
+      <p class="meta">LiteRT + XNNPACK · FP32 / w8a32 / w8a16 / INT8 · 4 backbones · 72 Wh battery rail · PMU counters</p>
+      <p>INT8 is the default before deployment: 2.9–4.2× faster and 71–79% less energy per image on this device. Aggregate mAP fell 31–53%, which a team might accept — but scored per class, INT8 dropped the two smallest pest categories below a usable bound on <em>every</em> backbone. Those were the two categories the device exists to catch.</p>
+      <ul>
+        <li>Weight precision wasn't the problem: weight-only (dynamic) quantisation kept 96–99% of FP32 accuracy at FP32 latency and 24–40% lower energy, and removed no category on 3 of 4 backbones.</li>
+        <li>Median target area, measured from the labels alone, predicts which classes fall (Spearman −0.85; −0.94 on VisDrone) — so the at-risk classes are known before training.</li>
+        <li>Two export paths from identical weights differed 750× in output scale; one zeroed every class score while the boxes stayed correct. The same INT8 file scored 0.339 vs 0.064 under two runtime versions.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Durian_quant" target="_blank" rel="noopener">Code &amp; measurements</a></div>
+    </div>
+
+  </div>
+
+  <h3 class="group" id="research">Data and evaluation</h3>
+  <p class="sub">How I decide what data to collect and how far to trust a score before it reaches a grower.</p>
+  <div class="cards">
+
+    <div class="card">
+      <h3>Where to photograph next: new-site data, measured on the deployed app</h3>
+      <p class="takeaway">Result: each redeployed model beat its predecessor on the next unseen farm, and photos from a new farm helped more than more of the old corpus.</p>
+      <p class="meta">Phone app in the field · YOLO11 · deploy → collect → retrain across 4 farms (Pahang → Penang → Johor → Labis) · pre-registered · 870 camera-trap site pairs</p>
+      <p>Every new orchard costs a drive, a grower's permission and a day of photographing, so where to collect next is the real data decision. I ran the app's update loop as a pre-registered study: lock the model, score it once at a farm it has never seen, add that farm's photos, retrain, move on.</p>
+      <ul>
+        <li>Each redeployed model beat its predecessor on the next unseen farm: <b>+0.147</b> mAP50 at Penang, <b>+0.096</b> at Johor, <b>+0.078</b> at Labis.</li>
+        <li>At a fixed training-set size, swapping in the newest farm's photos won at every step. 80 field photos did more than the last 320 corpus images, which had stopped helping.</li>
+        <li>Not every farm helps. Johor was photographed in steady rain: highlights on wet leaves were read as psyllids (named on 106 photos, 7 of which had them), and its images lowered the score at the next farm. No offline benchmark showed either.</li>
+        <li>The rule transfers: across 870 camera-trap site pairs (iWildCam), a new site raised recall by +0.012 on average, and picking the site with the most species overlap tripled the gain to +0.034.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/Snapdurian_deploy" target="_blank" rel="noopener">Code, locks &amp; scores</a><a href="https://doi.org/10.5281/zenodo.24689335" target="_blank" rel="noopener">Farm photos &amp; predictions (Zenodo)</a></div>
+    </div>
+
+    <div class="card">
+      <h3>Quote accuracy at an orchard the model has never seen</h3>
+      <p class="takeaway">Result: random splits overstated accuracy at unseen farms 1.6–2.3-fold, so I quote accuracy as a range over farms the model has never seen.</p>
+      <p class="meta">6 datasets: durian, camera traps, road damage, wheat, histopathology, wearables · leave-one-site-out · predictions locked before farm visits</p>
+      <p>A random split puts photos of the same farm on both sides of the line, so it partly measures memory of the farm. Six durian detectors from three architecture families scored 0.366–0.499 mAP50 on a random split and 0.214–0.236 at farms they had never seen: a 1.6–2.3-fold overstatement.</p>
+      <ul>
+        <li>Across six datasets, holding out whole sites lowered scores by 4–71%. Which site was held out explained 68–97% of the variance in scores; the choice of model, at most 3%.</li>
+        <li>The leave-one-site-out range, computed in advance, contained all 5 new durian farms — three photographed after the analysis and scored once against locked predictions — and 8 of 10 new camera locations in a pre-registered replication.</li>
+        <li>What I took into the product: quote accuracy as a range over unseen farms, and spend effort on photos from new farms before changing the model.</li>
+      </ul>
+      <div class="foot"><a href="https://github.com/xiaolin200206/durian-site-split" target="_blank" rel="noopener">Code, splits &amp; locks</a><a href="https://doi.org/10.5281/zenodo.24185350" target="_blank" rel="noopener">Prospective test sets (Zenodo)</a></div>
     </div>
 
     <div class="card">
       <h3>Where it started: my first model, and an attention module that didn't help</h3>
+      <p class="takeaway">Result: my attention module didn't help (−0.13 macro F1 points); a better backbone added about 8 points.</p>
       <p class="meta">First project · PyTorch · EfficientNet-B0 · my spatial gate vs squeeze-and-excitation and CBAM · 5 backbones · 550 field photos, 4 disease classes</p>
       <p>This is how I learned CNN structure. I designed a small lesion-focused attention module — a single-channel spatial gate that reweights the last feature map of EfficientNet-B0 — and built a durian disease classifier around it: a first demo on a large public Kaggle dataset, then a rebuild on 550 field photos from orchards in Negeri Sembilan and Johor. I then tested the module against the plain network and two standard modules, every configuration trained the same way on the same splits.</p>
       <ul>
@@ -283,9 +301,23 @@
         <li>Changing the backbone mattered more: ConvNeXt V2-Tiny and ViT-S/16 scored about 8 points higher than EfficientNet-B0 (74.8% and 75.0% vs 66.7% macro F1), at 4.5× and 2.7× its single-thread CPU time — consistent across splits, though not statistically confirmed on a dataset this size.</li>
         <li>What I took into the product: try a better backbone or more data before adding modules, and price every gain in latency. For SnapDurian I moved from classification to detection, which marks where each lesion is instead of naming the whole photo.</li>
       </ul>
-      <div class="foot"><a href="https://github.com/xiaolin200206/durian-attention-cv" target="_blank" rel="noopener">Code</a><a href="https://doi.org/10.5281/zenodo.22177133" target="_blank" rel="noopener">Photos (Zenodo)</a><span class="note">Manuscript under review</span></div>
+      <div class="foot"><a href="https://github.com/xiaolin200206/durian-attention-cv" target="_blank" rel="noopener">Code</a><a href="https://doi.org/10.5281/zenodo.22177133" target="_blank" rel="noopener">Photos (Zenodo)</a></div>
     </div>
 
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="skills">
+  <h2>Skills</h2>
+  <div class="skills">
+    <div><b>Computer vision</b>PyTorch, Ultralytics YOLO (v8, 11), RT-DETR, Faster R-CNN, MobileNet, EfficientNet, OpenCV</div>
+    <div><b>Edge deployment</b>Raspberry Pi 5, Jetson Orin Nano (CUDA), Linux, ONNX Runtime, LiteRT / TFLite (XNNPACK), static INT8 (per-channel, mixed precision) and weight-only quantisation, Docker, libcamera, V4L2</div>
+    <div><b>Profiling</b>Latency, power and thermal telemetry; battery / UPS telemetry over I2C; Arm PMU counters; duty-cycle and multi-model scheduling</div>
+    <div><b>Data</b>Field data collection, lesion-level annotation protocols, dataset merging, leave-one-site-out and prospective validation on unseen orchards, pre-registration, multi-seed experiments</div>
+    <div><b>Web &amp; backend</b>FastAPI, SQLite, Docker Compose, Caddy (HTTPS), PWA (service worker, offline queue, Web Share), Excel export, Telegram Bot API</div>
+    <div><b>Languages &amp; tools</b>Python, SQL, Bash · Git/GitHub, Matplotlib</div>
+    <div><b>Education</b>Bachelor of Computer Science in Data Science with Honours, UCSI University, Kuala Lumpur — expected Sep 2027 · English (fluent), Mandarin (native)</div>
   </div>
 </section>
 
@@ -305,34 +337,16 @@
   </table>
 </section>
 
+
+
 <!-- ============================================================ -->
 <section id="papers">
   <h2>Papers</h2>
-  <p class="sub">One published, seven under review. I write them up because a measurement no one can check isn't worth much — not as a path to a PhD.</p>
-  <ol class="pubs">
-    <li>Thermal cut-off, not frequency throttling: duty-cycle scheduling and a dataset-integrity audit for on-farm edge disease detection in durian. <span class="status">Published — Smart Agricultural Technology 15, 102526 · <a href="https://doi.org/10.1016/j.atech.2026.102526" target="_blank" rel="noopener">doi:10.1016/j.atech.2026.102526</a></span></li>
-    <li>Prospective deployment reveals the value of new-site data for agricultural and ecological vision models. <span class="status">Under review</span></li>
-    <li>The site, not the model, sets the accuracy of vision systems at new locations. <span class="status">Under review</span></li>
-    <li>Static INT8 deployment of YOLO11 lesion detectors on a Raspberry Pi 5 for durian orchard scouting. <span class="status">Under review</span></li>
-    <li>Choosing between one unified detector and several specialist detectors on an edge device. <span class="status">Under review</span></li>
-    <li>Release scheduling and timing rules for two detectors on one Raspberry Pi 5. <span class="status">Under review</span></li>
-    <li>The latency and energy cost of containerised inference on an edge node. <span class="status">Under review</span></li>
-    <li>Attention modules and backbone choice for durian disease classification from field photographs. <span class="status">Under review</span></li>
-  </ol>
-</section>
-
-<!-- ============================================================ -->
-<section id="skills">
-  <h2>Skills</h2>
-  <div class="skills">
-    <div><b>Computer vision</b>PyTorch, Ultralytics YOLO (v8, 11), RT-DETR, Faster R-CNN, MobileNet, EfficientNet, OpenCV</div>
-    <div><b>Edge deployment</b>Raspberry Pi 5, Jetson Orin Nano (CUDA), Linux, ONNX Runtime, LiteRT / TFLite (XNNPACK), static INT8 (per-channel, mixed precision) and weight-only quantisation, Docker, libcamera, V4L2</div>
-    <div><b>Profiling</b>Latency, power and thermal telemetry; battery / UPS telemetry over I2C; Arm PMU counters; duty-cycle and multi-model scheduling</div>
-    <div><b>Data</b>Field data collection, lesion-level annotation protocols, dataset merging, leave-one-site-out and prospective validation on unseen orchards, pre-registration, multi-seed experiments</div>
-    <div><b>Web &amp; backend</b>FastAPI, SQLite, Docker Compose, Caddy (HTTPS), PWA (service worker, offline queue, Web Share), Excel export, Telegram Bot API</div>
-    <div><b>Languages &amp; tools</b>Python, SQL, Bash · Git/GitHub, Flask, AWS, Matplotlib</div>
-    <div><b>Education</b>Bachelor of Computer Science in Data Science with Honours, UCSI University, Kuala Lumpur — expected Sep 2027 · English (fluent), Mandarin (native)</div>
-  </div>
+  <p class="sub">For anyone who wants the full method behind a case study.</p>
+  <ul class="pubs">
+    <li>Thermal cut-off, not frequency throttling: duty-cycle scheduling and a dataset-integrity audit for on-farm edge disease detection in durian. <span class="status">Smart Agricultural Technology 15, 102526 (2026) · sole author · <a href="https://doi.org/10.1016/j.atech.2026.102526" target="_blank" rel="noopener">doi:10.1016/j.atech.2026.102526</a></span></li>
+  </ul>
+  <p class="note">Further manuscripts from the case studies above are in peer review.</p>
 </section>
 
 <footer>
